@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DSA 3D — Roadmap & Interactive 3D Lab</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;600;700&display=swap');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at 50% 15%, #182046, #05060f 78%);
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 14px 5%;
+      background: rgba(5, 6, 15, 0.85);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .brand {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #38bdf8;
+    }
+
+    .brand span {
+      color: #c084fc;
+    }
+
+    /* Main Mode Switcher: Roadmap vs 3D Simulator */
+    .main-tabs {
+      display: flex;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 5px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .tab-btn {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: #cbd5e1;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #38bdf8, #a855f7);
+      color: #050814;
+    }
+
+    .section-wrap {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 20px 5% 70px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Glass Panels */
+    .glass-panel {
+      padding: 22px;
+      border-radius: 22px;
+      background: rgba(11, 14, 30, 0.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    /* ================= VIEW 1: 3D ROADMAP ================= */
+    .roadmap-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .roadmap-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.05);
+      color: #cbd5e1;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: #38bdf8;
+      color: #04101a;
+      border-color: #38bdf8;
+    }
+
+    .scene-box {
+      position: relative;
+      height: 340px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 12px;
+      touch-action: none;
+    }
+
+    .hint {
+      font-size: 0.8rem;
+      color: #94a3b8;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .quick-topics {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    .topic-btn {
+      padding: 6px 11px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: #f1f5f9;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .topic-btn.selected {
+      background: rgba(168, 85, 247, 0.3);
+      border-color: #c084fc;
+      color: #f3e8ff;
+    }
+
+    .badge {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      margin-bottom: 10px;
+    }
+
+    .detail-card h2 {
+      font-size: 1.6rem;
+      margin-bottom: 8px;
+    }
+
+    .detail-card p {
+      color: #cbd5e1;
+      font-size: 0.94rem;
+      line-height: 1.55;
+      margin-bottom: 14px;
+    }
+
+    .visual-photo-box {
+      background: rgba(4, 6, 16, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    .visual-caption {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: #94a3b8;
+      margin-top: 6px;
+    }
+
+    .meta-list {
+      list-style: none;
+      display: grid;
+      gap: 8px;
+      font-size: 0.88rem;
+      margin-bottom: 14px;
+    }
+
+    .meta-list li {
+      background: rgba(255, 255, 255, 0.04);
+      padding: 10px 12px;
+      border-radius: 10px;
+      border-left: 3px solid #38bdf8;
+    }
+
+    .meta-list strong {
+      color: #38bdf8;
+    }
+
+    .try-lab-btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #22c55e, #06b6d4);
+      color: #03150e;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+
+    /* ================= VIEW 2: 3D LIVE LAB ================= */
+    .lab-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .sim-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .sim-pill {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.06);
+      color: #e2e8f0;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    .sim-pill.active {
+      background: #c084fc;
+      color: #090314;
+      border-color: #c084fc;
+    }
+
+    .lab-viewport {
+      height: 360px;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(4, 6, 15, 0.65);
+      margin-bottom: 14px;
+      touch-action: none;
+    }
+
+    .log-box {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      color: #34d399;
+      background: rgba(0, 0, 0, 0.42);
+      padding: 10px 14px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      border-left: 3px solid #34d399;
+    }
+
+    .controls-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    input {
+      flex: 1;
+      min-width: 110px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #fff;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .act-btn {
+      padding: 12px 16px;
+      border: none;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+
+    .btn-add { background: #38bdf8; color: #04101a; }
+    .btn-rem { background: rgba(244, 63, 94, 0.22); border: 1px solid #f43f5e; color: #fda4af; }
+    .btn-alt { background: rgba(250, 204, 21, 0.18); border: 1px solid #facc15; color: #fef08a; }
+    .btn-rst { background: rgba(255, 255, 255, 0.08); color: #cbd5e1; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">DSA<span>.3D</span> ACADEMY</div>
+    <div class="main-tabs">
+      <button class="tab-btn active" id="tab-roadmap" onclick="switchMainView('ROADMAP')">🗺️ 3D Roadmap</button>
+      <button class="tab-btn" id="tab-lab" onclick="switchMainView('LAB')">🧪 3D Live Lab</button>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       SECTION 1: 3D VISUAL ROADMAP
+       ========================================================= -->
+  <main class="section-wrap" id="view-roadmap">
+    <div class="roadmap-grid">
+      <div class="glass-panel">
+        <div class="filter-bar">
+          <button class="chip active" onclick="filterTree('ALL', this)">All Map</button>
+          <button class="chip" onclick="filterTree('PRIMITIVE', this)">Primitive</button>
+          <button class="chip" onclick="filterTree('LINEAR', this)">Linear</button>
+          <button class="chip" onclick="filterTree('NONLINEAR', this)">Non-Linear</button>
+        </div>
+
+        <div class="scene-box" id="roadmap-holder"></div>
+        <div class="hint">
+          <span>👆 Swipe to rotate • Tap any 3D node</span>
+          <span>🟢 Primitive | 🟡 Linear | 🟣 Non-Linear</span>
+        </div>
+
+        <div class="quick-topics" id="quick-topics"></div>
+      </div>
+
+      <div class="glass-panel detail-card">
+        <span class="badge" id="d-badge">ROADMAP ROOT</span>
+        <h2 id="d-title">Data Structures</h2>
+        <p id="d-desc">Data ko memory mein sahi tareeke se arrange karne ka system.</p>
+
+        <div class="visual-photo-box" id="d-visual"></div>
+
+        <ul class="meta-list">
+          <li><strong>Real-Life Example:</strong> <span id="d-example"></span></li>
+          <li><strong>Interview Tip:</strong> <span id="d-tip"></span></li>
+        </ul>
+
+        <button class="try-lab-btn" id="jump-lab-btn" onclick="openTopicInLab()">🚀 Test in 3D Live Simulator</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- =========================================================
+       SECTION 2: 3D INTERACTIVE SIMULATOR (STACK / QUEUE / BST)
+       ========================================================= -->
+  <section class="section-wrap hidden" id="view-lab">
+    <div class="glass-panel">
+      <div class="lab-header">
+        <div>
+          <h2 id="lab-title" style="font-size:1.4rem;">3D Stack Visualizer (LIFO)</h2>
+          <p id="lab-sub" style="color:#94a3b8; font-size:0.86rem;">Swipe 3D stage to rotate • Watch live memory operations</p>
+        </div>
+        <div class="sim-pills">
+          <button class="sim-pill active" id="sim-STACK" onclick="setLabMode('STACK')">Stack (LIFO)</button>
+          <button class="sim-pill" id="sim-QUEUE" onclick="setLabMode('QUEUE')">Queue (FIFO)</button>
+          <button class="sim-pill" id="sim-BST" onclick="setLabMode('BST')">Binary Search Tree</button>
+        </div>
+      </div>
+
+      <div class="lab-viewport" id="lab-holder"></div>
+
+      <div class="log-box" id="lab-log">&gt; Ready! Value daalein aur operation button tap karein.</div>
+
+      <div class="controls-row">
+        <input type="number" id="lab-input" placeholder="Number (e.g. 45)" />
+        <button class="act-btn btn-add" id="btn-primary-op" onclick="labPrimaryOp()">Push</button>
+        <button class="act-btn btn-rem" id="btn-secondary-op" onclick="labSecondaryOp()">Pop</button>
+        <button class="act-btn btn-alt" id="btn-tertiary-op" onclick="labTertiaryOp()">Peek</button>
+        <button class="act-btn btn-rst" onclick="labReset()">Reset</button>
+      </div>
+    </div>
+  </section>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    // =========================================================
+    // 1. ROADMAP DATA & VISUAL DIAGRAMS
+    // =========================================================
+    const TOPICS = {
+      root: {
+        id: "root", label: "Data Structures", group: "ALL", pos: [0, 2.2, 0], color: 0x38bdf8, labTarget: "STACK",
+        badge: "ROADMAP ROOT",
+        desc: "Data ko memory mein organized tareeke se store aur manage karne ka system taaki searching aur sorting fast ho.",
+        example: "Kitchen mein masala dabbe label ke saath rakhna—zaroorat padne par turant mil jata hai.",
+        tip: "Har topic ka core rule samjhein: wo data ko kaise rakhta hai aur kaise nikalta hai.",
+        svg: `<svg width="100%" height="110" viewBox="0 0 360 110"><rect x="115" y="6" width="130" height="30" rx="8" fill="#0ea5e9" fill-opacity="0.25" stroke="#38bdf8"/><text x="180" y="25" fill="#fff" font-size="12" font-family="monospace" text-anchor="middle">Data Structures</text><line x1="180" y1="36" x2="85" y2="66" stroke="#34d399" stroke-width="2"/><line x1="180" y1="36" x2="275" y2="66" stroke="#c084fc" stroke-width="2"/><rect x="30" y="66" width="110" height="34" rx="8" fill="#10b981" fill-opacity="0.22" stroke="#34d399"/><text x="85" y="87" fill="#a7f3d0" font-size="11" font-family="monospace" text-anchor="middle">Primitive</text><rect x="220" y="66" width="110" height="34" rx="8" fill="#a855f7" fill-opacity="0.22" stroke="#c084fc"/><text x="275" y="87" fill="#e9d5ff" font-size="11" font-family="monospace" text-anchor="middle">Non-Primitive</text></svg>`
+      },
+      primitive: {
+        id: "primitive", label: "Primitive", group: "PRIMITIVE", pos: [-2.6, 0.9, 0], color: 0x34d399, labTarget: "STACK",
+        badge: "PRIMITIVE • BASIC TYPES",
+        desc: "Language ke basic single-value data types jo directly ek chhoti value store karte hain.",
+        example: "Age (21), CGPA (8.7), Grade ('A'), isPassed (true).",
+        tip: "Inhi 4 basic building blocks se bade data structures bante hain.",
+        svg: `<svg width="100%" height="100" viewBox="0 0 360 100"><rect x="18" y="20" width="74" height="54" rx="8" fill="#10b981" fill-opacity="0.2" stroke="#34d399"/><text x="55" y="42" fill="#6ee7b7" font-size="10" font-family="monospace" text-anchor="middle">INT</text><text x="55" y="62" fill="#fff" font-size="13" font-family="monospace" text-anchor="middle">42</text><rect x="102" y="20" width="74" height="54" rx="8" fill="#10b981" fill-opacity="0.2" stroke="#34d399"/><text x="139" y="42" fill="#6ee7b7" font-size="10" font-family="monospace" text-anchor="middle">FLOAT</text><text x="139" y="62" fill="#fff" font-size="13" font-family="monospace" text-anchor="middle">9.85</text><rect x="186" y="20" width="74" height="54" rx="8" fill="#10b981" fill-opacity="0.2" stroke="#34d399"/><text x="223" y="42" fill="#6ee7b7" font-size="10" font-family="monospace" text-anchor="middle">CHAR</text><text x="223" y="62" fill="#fff" font-size="13" font-family="monospace" text-anchor="middle">'A'</text><rect x="270" y="20" width="74" height="54" rx="8" fill="#10b981" fill-opacity="0.2" stroke="#34d399"/><text x="307" y="42" fill="#6ee7b7" font-size="10" font-family="monospace" text-anchor="middle">BOOL</text><text x="307" y="62" fill="#fff" font-size="13" font-family="monospace" text-anchor="middle">TRUE</text></svg>`
+      },
+      integer: {
+        id: "integer", label: "Integer", group: "PRIMITIVE", pos: [-4.2, -0.4, 0.4], color: 0x10b981, labTarget: "STACK",
+        badge: "PRIMITIVE • WHOLE NUMBER",
+        desc: "Bina decimal (point) ke poore numbers—positive, negative, ya zero.",
+        example: "Score = 100, Temperature = -5, Array Index = 0.",
+        tip: "Loops, counting, aur indexing mein sabse zyada use hota hai.",
+        svg: `<svg width="100%" height="90" viewBox="0 0 360 90"><rect x="40" y="18" width="280" height="50" rx="10" fill="#064e3b" stroke="#34d399"/><text x="180" y="49" fill="#a7f3d0" font-size="15" font-family="monospace" text-anchor="middle">-10   |   0   |   25   |   1024</text></svg>`
+      },
+      float: {
+        id: "float", label: "Float", group: "PRIMITIVE", pos: [-3.2, -1.6, 0.4], color: 0x10b981, labTarget: "STACK",
+        badge: "PRIMITIVE • DECIMAL NUMBER",
+        desc: "Decimal point wale numbers store karne ke liye use hota hai.",
+        example: "CGPA = 8.75, Price = 499.99, Pi = 3.14.",
+        tip: "Precision errors se bachne ke liye floating comparisons dhyan se karein.",
+        svg: `<svg width="100%" height="90" viewBox="0 0 360 90"><rect x="40" y="18" width="280" height="50" rx="10" fill="#064e3b" stroke="#34d399"/><text x="180" y="49" fill="#a7f3d0" font-size="15" font-family="monospace" text-anchor="middle">3.1415   •   18.50   •   -0.75</text></svg>`
+      },
+      character: {
+        id: "character", label: "Character", group: "PRIMITIVE", pos: [-1.8, -1.6, 0.4], color: 0x10b981, labTarget: "STACK",
+        badge: "PRIMITIVE • SINGLE SYMBOL",
+        desc: "Ek single letter, digit, ya symbol ('A', '7', '@') jo ASCII/Unicode value se represent hota hai.",
+        example: "Grade = 'A', Symbol = '#'.",
+        tip: "Kai characters ke array se hi String banti hai.",
+        svg: `<svg width="100%" height="90" viewBox="0 0 360 90"><rect x="85" y="16" width="56" height="54" rx="8" fill="#064e3b" stroke="#34d399"/><text x="113" y="49" fill="#fff" font-size="18" font-family="monospace" text-anchor="middle">'S'</text><rect x="152" y="16" width="56" height="54" rx="8" fill="#064e3b" stroke="#34d399"/><text x="180" y="49" fill="#fff" font-size="18" font-family="monospace" text-anchor="middle">'#'</text><rect x="219" y="16" width="56" height="54" rx="8" fill="#064e3b" stroke="#34d399"/><text x="247" y="49" fill="#fff" font-size="18" font-family="monospace" text-anchor="middle">'9'</text></svg>`
+      },
+      boolean: {
+        id: "boolean", label: "Boolean", group: "PRIMITIVE", pos: [-0.8, -0.4, 0.4], color: 0x10b981, labTarget: "STACK",
+        badge: "PRIMITIVE • TRUE / FALSE",
+        desc: "Sirf do values store karta hai: true (1) ya false (0).",
+        example: "isVisited = true, isEmpty = false.",
+        tip: "Graph/Tree mein visited[] array aksar Boolean hota hai.",
+        svg: `<svg width="100%" height="90" viewBox="0 0 360 90"><rect x="55" y="20" width="110" height="46" rx="10" fill="#10b981" fill-opacity="0.25" stroke="#34d399"/><text x="110" y="48" fill="#6ee7b7" font-size="14" font-family="monospace" text-anchor="middle">TRUE (1)</text><rect x="195" y="20" width="110" height="46" rx="10" fill="#f43f5e" fill-opacity="0.2" stroke="#fb7185"/><text x="250" y="48" fill="#fda4af" font-size="14" font-family="monospace" text-anchor="middle">FALSE (0)</text></svg>`
+      },
+      linear: {
+        id: "linear", label: "Linear", group: "LINEAR", pos: [1.3, 0.9, 0], color: 0xfbbf24, labTarget: "QUEUE",
+        badge: "NON-PRIMITIVE • LINEAR",
+        desc: "Elements ek seedhi sequence mein ek ke baad ek jude hote hain.",
+        example: "Train ke dabbe ya ticket counter ki line.",
+        tip: "Array, Linked List, Stack, aur Queue sabhi Linear structures hain.",
+        svg: `<svg width="100%" height="90" viewBox="0 0 360 90"><rect x="25" y="26" width="60" height="36" rx="6" fill="#f59e0b" fill-opacity="0.25" stroke="#fbbf24"/><text x="55" y="48" fill="#fde68a" font-size="11" font-family="monospace" text-anchor="middle">[0]</text><line x1="85" y1="44" x2="115" y2="44" stroke="#fbbf24" stroke-width="2"/><rect x="115" y="26" width="60" height="36" rx="6" fill="#f59e0b" fill-opacity="0.25" stroke="#fbbf24"/><text x="145" y="48" fill="#fde68a" font-size="11" font-family="monospace" text-anchor="middle">[1]</text><line x1="175" y1="44" x2="205" y2="44" stroke="#fbbf24" stroke-width="2"/><rect x="205" y="26" width="60" height="36" rx="6" fill="#f59e0b" fill-opacity="0.25" stroke="#fbbf24"/><text x="235" y="48" fill="#fde68a" font-size="11" font-family="monospace" text-anchor="middle">[2]</text><line x1="265" y1="44" x2="295" y2="44" stroke="#fbbf24" stroke-width="2"/><rect x="295" y="26" width="45" height="36" rx="6" fill="#f59e0b" fill-opacity="0.15" stroke="#fbbf24"/><text x="317" y="48" fill="#fde68a" font-size="11" font-family="monospace" text-anchor="middle">...</text></svg>`
+      },
+      array: {
+        id: "array", label: "Array", group: "LINEAR", pos: [0.4, -0.4, 0.5], color: 0xf59e0b, labTarget: "QUEUE",
+        badge: "LINEAR • INDEXED MEMORY",
+        desc: "Continuous memory blocks mein same type ke elements index (0, 1, 2...) ke saath store hote hain.",
+        example: "Marks = [85, 90, 78, 92]. Direct index access O(1) mein hota hai.",
+        tip: "Two-pointer aur Sliding Window techniques arrays par hi lagti hain.",
+        svg: `<svg width="100%" height="90" viewBox="0 0 360 90"><g font-family="monospace" text-anchor="middle"><rect x="40" y="22" width="68" height="44" rx="6" fill="#f59e0b" fill-opacity="0.25" stroke="#fbbf24"/><text x="74" y="40" fill="#fde68a" font-size="10">idx 0</text><text x="74" y="57" fill="#fff" font-size="13">10</text><rect x="112" y="22" width="68" height="44" rx="6" fill="#f59e0b" fill-opacity="0.25" stroke="#fbbf24"/><text x="146" y="40" fill="#fde68a" font-size="10">idx 1</text><text x="146" y="57" fill="#fff" font-size="13">20</text><rect x="184" y="22" width="68" height="44" rx="6" fill="#f59e0b" fill-opacity="0.25" stroke="#fbbf24"/><text x="218" y="40" fill="#fde68a" font-size="10">idx 2</text><text x="218" y="57" fill="#fff" font-size="13">30</text><rect x="256" y="22" width="68" height="44" rx="6" fill="#f59e0b" fill-opacity="0.25" stroke="#fbbf24"/><text x="290" y="40" fill="#fde68a" font-size="10">idx 3</text><text x="290" y="57" fill="#fff" font-size="13">40</text></g></svg>`
+      },
+      linkedlist: {
+        id: "linkedlist", label: "Linked List", group: "LINEAR", pos: [1.3, -1.6, 0.5], color: 0xf59e0b, labTarget: "QUEUE",
+        badge: "LINEAR • NODES & POINTERS",
+        desc: "Har node mein Data aur Next node ka pointer/address hota hai. Memory continuous hona zaroori nahi.",
+        example: "Treasure hunt clues—har clue agle clue ka address batata hai.",
+        tip: "Fast & Slow pointer trick se cycle detect aur middle node nikalte hain.",
+        svg: `<svg width="100%" height="90" viewBox="0 0 360 90"><rect x="25" y="24" width="76" height="40" rx="8" fill="#78350f" stroke="#fbbf24"/><text x="52" y="48" fill="#fff" font-size="12" font-family="monospace">12</text><line x1="76" y1="24" x2="76" y2="64" stroke="#fbbf24"/><circle cx="88" cy="44" r="4" fill="#fbbf24"/><line x1="101" y1="44" x2="135" y2="44" stroke="#38bdf8" stroke-width="2"/><rect x="135" y="24" width="76" height="40" rx="8" fill="#78350f" stroke="#fbbf24"/><text x="162" y="48" fill="#fff" font-size="12" font-family="monospace">24</text><line x1="186" y1="24" x2="186" y2="64" stroke="#fbbf24"/><circle cx="198" cy="44" r="4" fill="#fbbf24"/><line x1="211" y1="44" x2="245" y2="44" stroke="#38bdf8" stroke-width="2"/><rect x="245" y="24" width="85" height="40" rx="8" fill="#1e293b" stroke="#94a3b8"/><text x="287" y="48" fill="#cbd5e1" font-size="11" font-family="monospace" text-anchor="middle">36 → NULL</text></svg>`
+      },
+      stack: {
+        id: "stack", label: "Stack (LIFO)", group: "LINEAR", pos: [2.3, -0.4, 0.5], color: 0xf59e0b, labTarget: "STACK",
+        badge: "LINEAR • LAST IN, FIRST OUT",
+        desc: "Jo sabse baad mein push hota hai, wahi sabse pehle TOP se pop hota hai (O(1) time).",
+        example: "Plates ki stack ya browser ka Undo/Back button.",
+        tip: "Valid Parentheses, Next Greater Element, aur Recursion mein use hota hai.",
+        svg: `<svg width="100%" height="100" viewBox="0 0 360 100"><rect x="125" y="10" width="110" height="24" rx="5" fill="#38bdf8" fill-opacity="0.3" stroke="#38bdf8"/><text x="180" y="26" fill="#fff" font-size="11" font-family="monospace" text-anchor="middle">TOP: 30 (Pop)</text><rect x="125" y="38" width="110" height="24" rx="5" fill="#f59e0b" fill-opacity="0.25" stroke="#fbbf24"/><text x="180" y="54" fill="#fde68a" font-size="11" font-family="monospace" text-anchor="middle">20</text><rect x="125" y="66" width="110" height="24" rx="5" fill="#f59e0b" fill-opacity="0.25" stroke="#fbbf24"/><text x="180" y="82" fill="#fde68a" font-size="11" font-family="monospace" text-anchor="middle">10 (Push)</text></svg>`
+      },
+      queue: {
+        id: "queue", label: "Queue (FIFO)", group: "LINEAR", pos: [3.2, -1.6, 0.5], color: 0xf59e0b, labTarget: "QUEUE",
+        badge: "LINEAR • FIRST IN, FIRST OUT",
+        desc: "Naya element REAR (peeche) se Enqueue hota hai aur purana FRONT (aage) se Dequeue hota hai.",
+        example: "Movie ticket line ya printer job queue.",
+        tip: "Tree/Graph ke Level-Order (BFS) traversal mein Queue zaroori hai.",
+        svg: `<svg width="100%" height="90" viewBox="0 0 360 90"><text x="55" y="18" fill="#34d399" font-size="10" font-family="monospace" text-anchor="middle">OUT (Front)</text><rect x="30" y="25" width="65" height="38" rx="6" fill="#10b981" fill-opacity="0.25" stroke="#34d399"/><text x="62" y="48" fill="#fff" font-size="12" font-family="monospace" text-anchor="middle">A</text><rect x="105" y="25" width="65" height="38" rx="6" fill="#f59e0b" fill-opacity="0.25" stroke="#fbbf24"/><text x="137" y="48" fill="#fff" font-size="12" font-family="monospace" text-anchor="middle">B</text><rect x="180" y="25" width="65" height="38" rx="6" fill="#f59e0b" fill-opacity="0.25" stroke="#fbbf24"/><text x="212" y="48" fill="#fff" font-size="12" font-family="monospace" text-anchor="middle">C</text><text x="295" y="18" fill="#38bdf8" font-size="10" font-family="monospace" text-anchor="middle">IN (Rear)</text><rect x="260" y="25" width="70" height="38" rx="6" fill="#38bdf8" fill-opacity="0.25" stroke="#38bdf8"/><text x="295" y="48" fill="#fff" font-size="12" font-family="monospace" text-anchor="middle">New</text></svg>`
+      },
+      nonlinear: {
+        id: "nonlinear", label: "Non-Linear", group: "NONLINEAR", pos: [3.6, 0.9, 0], color: 0xc084fc, labTarget: "BST",
+        badge: "NON-PRIMITIVE • NON-LINEAR",
+        desc: "Data hierarchical (parent-child) ya network form mein juda hota hai, ek line mein nahi.",
+        example: "Company org chart ya Google Maps road network.",
+        tip: "Ismein Tree aur Graph aate hain.",
+        svg: `<svg width="100%" height="90" viewBox="0 0 360 90"><circle cx="180" cy="22" r="14" fill="#a855f7" fill-opacity="0.3" stroke="#c084fc"/><text x="180" y="26" fill="#fff" font-size="10" font-family="monospace" text-anchor="middle">R</text><line x1="170" y1="34" x2="115" y2="58" stroke="#c084fc"/><line x1="190" y1="34" x2="245" y2="58" stroke="#c084fc"/><circle cx="110" cy="66" r="14" fill="#a855f7" fill-opacity="0.25" stroke="#c084fc"/><text x="110" y="70" fill="#fff" font-size="10" font-family="monospace" text-anchor="middle">A</text><circle cx="250" cy="66" r="14" fill="#a855f7" fill-opacity="0.25" stroke="#c084fc"/><text x="250" y="70" fill="#fff" font-size="10" font-family="monospace" text-anchor="middle">B</text></svg>`
+      },
+      tree: {
+        id: "tree", label: "Tree (BST)", group: "NONLINEAR", pos: [4.3, -0.4, 0.5], color: 0xa855f7, labTarget: "BST",
+        badge: "NON-LINEAR • HIERARCHY",
+        desc: "Root node se parent-child branches mein failta hai. Binary Search Tree mein left chhota aur right bada hota hai.",
+        example: "Computer ke Folders → Sub-folders → Files.",
+        tip: "Inorder traversal of BST hamesha sorted order deta hai!",
+        svg: `<svg width="100%" height="95" viewBox="0 0 360 95"><circle cx="180" cy="20" r="14" fill="#9333ea" fill-opacity="0.35" stroke="#c084fc"/><text x="180" y="24" fill="#fff" font-size="11" font-family="monospace" text-anchor="middle">50</text><line x1="170" y1="32" x2="120" y2="56" stroke="#c084fc"/><line x1="190" y1="32" x2="240" y2="56" stroke="#c084fc"/><circle cx="115" cy="66" r="14" fill="#9333ea" fill-opacity="0.25" stroke="#c084fc"/><text x="115" y="70" fill="#fff" font-size="11" font-family="monospace" text-anchor="middle">30</text><circle cx="245" cy="66" r="14" fill="#9333ea" fill-opacity="0.25" stroke="#c084fc"/><text x="245" y="70" fill="#fff" font-size="11" font-family="monospace" text-anchor="middle">70</text></svg>`
+      },
+      graph: {
+        id: "graph", label: "Graph", group: "NONLINEAR", pos: [5.1, -1.6, 0.5], color: 0xec4899, labTarget: "BST",
+        badge: "NON-LINEAR • NODES & EDGES",
+        desc: "Vertices aur Edges ka network jisme cycles aur multiple paths ho sakte hain.",
+        example: "Google Maps navigation ya Instagram mutual followers.",
+        tip: "BFS, DFS, aur Dijkstra interviews ke favorite topics hain.",
+        svg: `<svg width="100%" height="95" viewBox="0 0 360 95"><line x1="95" y1="28" x2="255" y2="28" stroke="#f472b6" stroke-width="2"/><line x1="95" y1="28" x2="175" y2="72" stroke="#38bdf8" stroke-width="2"/><line x1="255" y1="28" x2="175" y2="72" stroke="#f472b6" stroke-width="2"/><circle cx="95" cy="28" r="14" fill="#be185d" stroke="#f472b6"/><text x="95" y="32" fill="#fff" font-size="11" font-family="monospace" text-anchor="middle">A</text><circle cx="255" cy="28" r="14" fill="#be185d" stroke="#f472b6"/><text x="255" y="32" fill="#fff" font-size="11" font-family="monospace" text-anchor="middle">B</text><circle cx="175" cy="72" r="14" fill="#be185d" stroke="#f472b6"/><text x="175" y="76" fill="#fff" font-size="11" font-family="monospace" text-anchor="middle">C</text></svg>`
+      }
+    };
+
+    const EDGES = [
+      ["root", "primitive"], ["root", "linear"], ["root", "nonlinear"],
+      ["primitive", "integer"], ["primitive", "float"], ["primitive", "character"], ["primitive", "boolean"],
+      ["linear", "array"], ["linear", "linkedlist"], ["linear", "stack"], ["linear", "queue"],
+      ["nonlinear", "tree"], ["nonlinear", "graph"]
+    ];
+
+    // =========================================================
+    // 2. VIEW SWITCHER
+    // =========================================================
+    let currentLabTarget = "STACK";
+
+    function switchMainView(view) {
+      document.getElementById("view-roadmap").classList.toggle("hidden", view !== "ROADMAP");
+      document.getElementById("view-lab").classList.toggle("hidden", view !== "LAB");
+      document.getElementById("tab-roadmap").classList.toggle("active", view === "ROADMAP");
+      document.getElementById("tab-lab").classList.toggle("active", view === "LAB");
+      if (view === "LAB") {
+        resizeLab();
+      }
+    }
+
+    function openTopicInLab() {
+      switchMainView("LAB");
+      setLabMode(currentLabTarget);
+    }
+
+    // =========================================================
+    // 3. ROADMAP 3D SCENE
+    // =========================================================
+    const rHolder = document.getElementById("roadmap-holder");
+    const rScene = new THREE.Scene();
+    const rCamera = new THREE.PerspectiveCamera(50, rHolder.clientWidth / rHolder.clientHeight, 0.1, 100);
+    rCamera.position.set(0.8, 0.3, 9.8);
+
+    const rRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    rRenderer.setSize(rHolder.clientWidth, rHolder.clientHeight);
+    rRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    rHolder.appendChild(rRenderer.domElement);
+
+    rScene.add(new THREE.AmbientLight(0xffffff, 0.75));
+    const rLight = new THREE.DirectionalLight(0x38bdf8, 1.3);
+    rLight.position.set(5, 7, 8);
+    rScene.add(rLight);
+
+    const treeGroup = new THREE.Group();
+    rScene.add(treeGroup);
+    const nodeMeshes = {};
+    const edgeLines = [];
+
+    function createLabelPlane(text, borderHex, w = 1.45, h = 0.55) {
+      const c = document.createElement("canvas");
+      c.width = 256;
+      c.height = 96;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#080c1c";
+      ctx.fillRect(0, 0, 256, 96);
+      ctx.strokeStyle = "#" + borderHex.toString(16).padStart(6, "0");
+      ctx.lineWidth = 6;
+      ctx.strokeRect(4, 4, 248, 88);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 28px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(text, 128, 50);
+      const tex = new THREE.CanvasTexture(c);
+      return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex }));
+    }
+
+    Object.values(TOPICS).forEach((t) => {
+      const g = new THREE.Group();
+      const box = new THREE.Mesh(
+        new THREE.BoxGeometry(1.55, 0.62, 0.32),
+        new THREE.MeshStandardMaterial({ color: t.color, metalness: 0.35, roughness: 0.25 })
+      );
+      const lbl = createLabelPlane(t.label, t.color);
+      lbl.position.z = 0.18;
+      g.add(box, lbl);
+      g.position.set(...t.pos);
+      g.userData = { id: t.id };
+      box.userData = { id: t.id };
+      lbl.userData = { id: t.id };
+      treeGroup.add(g);
+      nodeMeshes[t.id] = g;
+    });
+
+    EDGES.forEach(([a, b]) => {
+      const geo = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(...TOPICS[a].pos),
+        new THREE.Vector3(...TOPICS[b].pos)
+      ]);
+      const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.45 }));
+      line.userData = { a, b };
+      treeGroup.add(line);
+      edgeLines.push(line);
+    });
+
+    const quickBar = document.getElementById("quick-topics");
+    Object.values(TOPICS).forEach((t) => {
+      const btn = document.createElement("button");
+      btn.className = "topic-btn";
+      btn.id = "qbtn-" + t.id;
+      btn.textContent = t.label;
+      btn.onclick = () => selectTopic(t.id);
+      quickBar.appendChild(btn);
+    });
+
+    function selectTopic(id) {
+      const item = TOPICS[id];
+      currentLabTarget = item.labTarget;
+      document.getElementById("d-badge").textContent = item.badge;
+      document.getElementById("d-title").textContent = item.label;
+      document.getElementById("d-desc").textContent = item.desc;
+      document.getElementById("d-visual").innerHTML = item.svg + `<div class="visual-caption">Visual Concept: ${item.label}</div>`;
+      document.getElementById("d-example").textContent = item.example;
+      document.getElementById("d-tip").textContent = item.tip;
+      document.getElementById("jump-lab-btn").textContent = `🚀 Try ${item.labTarget} in 3D Live Lab`;
+
+      document.querySelectorAll(".topic-btn").forEach((b) => b.classList.remove("selected"));
+      const b = document.getElementById("qbtn-" + id);
+      if (b) b.classList.add("selected");
+
+      Object.entries(nodeMeshes).forEach(([k, m]) => m.scale.setScalar(k === id ? 1.18 : 1.0));
+    }
+
+    function filterTree(groupName, el) {
+      document.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
+      if (el) el.classList.add("active");
+      Object.values(TOPICS).forEach((t) => {
+        nodeMeshes[t.id].visible = groupName === "ALL" || t.id === "root" || t.group === groupName;
+      });
+      edgeLines.forEach((l) => {
+        l.visible = nodeMeshes[l.userData.a].visible && nodeMeshes[l.userData.b].visible;
+      });
+    }
+
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let rDrag = false, rMoved = false, rPrevX = 0, rPrevY = 0, rRotY = 0, rRotX = 0;
+
+    rRenderer.domElement.addEventListener("pointerdown", (e) => {
+      rDrag = true; rMoved = false; rPrevX = e.clientX; rPrevY = e.clientY;
+    });
+    window.addEventListener("pointermove", (e) => {
+      if (!rDrag) return;
+      const dx = e.clientX - rPrevX, dy = e.clientY - rPrevY;
+      if (Math.abs(dx) > 4 || Math.abs(dy) > 4) rMoved = true;
+      rRotY += dx * 0.008;
+      rRotX = Math.max(-0.5, Math.min(0.5, rRotX + dy * 0.006));
+      rPrevX = e.clientX; rPrevY = e.clientY;
+    });
+    rRenderer.domElement.addEventListener("pointerup", (e) => {
+      if (rDrag && !rMoved) {
+        const rect = rRenderer.domElement.getBoundingClientRect();
+        pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(pointer, rCamera);
+        const hits = raycaster.intersectObjects(treeGroup.children, true);
+        for (const h of hits) {
+          if (h.object.userData && h.object.userData.id) {
+            selectTopic(h.object.userData.id);
+            break;
+          }
+        }
+      }
+      rDrag = false;
+    });
+
+    selectTopic("root");
+
+    // =========================================================
+    // 4. 3D LIVE LAB (STACK, QUEUE, BINARY SEARCH TREE)
+    // =========================================================
+    const lHolder = document.getElementById("lab-holder");
+    const lScene = new THREE.Scene();
+    const lCamera = new THREE.PerspectiveCamera(55, 16 / 9, 0.1, 100);
+    lCamera.position.set(0, 1.2, 8.2);
+
+    const lRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    lHolder.appendChild(lRenderer.domElement);
+
+    lScene.add(new THREE.AmbientLight(0xffffff, 0.7));
+    const lDir = new THREE.DirectionalLight(0xc084fc, 1.4);
+    lDir.position.set(5, 8, 6);
+    lScene.add(lDir);
+
+    const labGroup = new THREE.Group();
+    lScene.add(labGroup);
+
+    const grid = new THREE.GridHelper(7, 14, 0x38bdf8, 0x1e293b);
+    grid.position.y = -2.3;
+    labGroup.add(grid);
+
+    let labMode = "STACK";
+    let linearItems = []; // For Stack & Queue
+    let bstRoot = null;   // For BST
+    let bstObjects = [];
+    const palette = [0x38bdf8, 0x818cf8, 0xa855f7, 0xec4899, 0x34d399, 0xfbbf24];
+
+    function labLog(msg, err = false) {
+      const el = document.getElementById("lab-log");
+      el.textContent = "> " + msg;
+      el.style.color = err ? "#fda4af" : "#34d399";
+      el.style.borderLeftColor = err ? "#f43f5e" : "#34d399";
+    }
+
+    function createCubeNode(val, colorHex) {
+      const g = new THREE.Group();
+      const box = new THREE.Mesh(
+        new THREE.BoxGeometry(1.4, 0.65, 1.4),
+        new THREE.MeshStandardMaterial({ color: colorHex, metalness: 0.35, roughness: 0.25 })
+      );
+      const lbl = createLabelPlane(String(val), colorHex, 1.0, 0.45);
+      lbl.position.z = 0.72;
+      g.add(box, lbl);
+      return g;
+    }
+
+    function createSphereNode(val, colorHex) {
+      const g = new THREE.Group();
+      const sph = new THREE.Mesh(
+        new THREE.SphereGeometry(0.46, 24, 24),
+        new THREE.MeshStandardMaterial({ color: colorHex, metalness: 0.3, roughness: 0.25 })
+      );
+      const lbl = createLabelPlane(String(val), colorHex, 0.75, 0.36);
+      lbl.position.z = 0.48;
+      g.add(sph, lbl);
+      return g;
+    }
+
+    function clearLabObjects() {
+      linearItems.forEach((i) => labGroup.remove(i.mesh));
+      linearItems = [];
+      bstObjects.forEach((o) => labGroup.remove(o));
+      bstObjects = [];
+      bstRoot = null;
+    }
+
+    function setLabMode(newMode) {
+      labMode = newMode;
+      document.querySelectorAll(".sim-pill").forEach((p) => p.classList.remove("active"));
+      document.getElementById("sim-" + newMode).classList.add("active");
+      clearLabObjects();
+
+      if (newMode === "STACK") {
+        document.getElementById("lab-title").textContent = "3D Stack Visualizer (LIFO)";
+        document.getElementById("btn-primary-op").textContent = "Push";
+        document.getElementById("btn-secondary-op").textContent = "Pop";
+        document.getElementById("btn-tertiary-op").textContent = "Peek";
+        [15, 30, 45].forEach((v) => insertLinear(v));
+      } else if (newMode === "QUEUE") {
+        document.getElementById("lab-title").textContent = "3D Queue Visualizer (FIFO)";
+        document.getElementById("btn-primary-op").textContent = "Enqueue";
+        document.getElementById("btn-secondary-op").textContent = "Dequeue";
+        document.getElementById("btn-tertiary-op").textContent = "Front";
+        [10, 20, 30].forEach((v) => insertLinear(v));
+      } else {
+        document.getElementById("lab-title").textContent = "3D Binary Search Tree (BST)";
+        document.getElementById("btn-primary-op").textContent = "Insert";
+        document.getElementById("btn-secondary-op").textContent = "Search";
+        document.getElementById("btn-tertiary-op").textContent = "Inorder (Sorted)";
+        [50, 30, 70, 20, 40, 60, 80].forEach((v) => insertBSTValue(v, false));
+        renderBST();
+        labLog("BST loaded! Left < Root < Right. Insert ya Search try karein.");
+      }
+    }
+
+    function updateLinearTargets() {
+      linearItems.forEach((item, idx) => {
+        if (labMode === "STACK") {
+          item.target.set(0, -1.8 + idx * 0.78, 0);
+        } else {
+          const offset = (linearItems.length - 1) * 0.85;
+          item.target.set(idx * 1.7 - offset, -1.5, 0);
+        }
+      });
+    }
+
+    function insertLinear(val) {
+      if (linearItems.length >= 6) {
+        labLog("Overflow! Max 6 blocks allowed in 3D view.", true);
+        return;
+      }
+      const mesh = createCubeNode(val, palette[linearItems.length % palette.length]);
+      mesh.position.set(labMode === "STACK" ? 0 : 6, labMode === "STACK" ? 4.5 : -1.5, 0);
+      labGroup.add(mesh);
+      linearItems.push({ val, mesh, target: new THREE.Vector3() });
+      updateLinearTargets();
+      labLog(labMode === "STACK" ? `PUSH(${val}) -> Added to TOP [O(1)]` : `ENQUEUE(${val}) -> Added at REAR [O(1)]`);
+    }
+
+    // BST Logic & 3D Renderer
+    function insertBSTValue(val, announce = true) {
+      const newNode = { val, left: null, right: null, mesh: null };
+      if (!bstRoot) {
+        bstRoot = newNode;
+        if (announce) labLog(`Inserted ${val} as ROOT node.`);
+        return;
+      }
+      let curr = bstRoot, depth = 0;
+      while (true) {
+        if (val === curr.val) {
+          if (announce) labLog(`Value ${val} already exists in BST!`, true);
+          return;
+        }
+        if (depth >= 3) {
+          if (announce) labLog("Max tree depth (4 levels) reached for clear 3D view.", true);
+          return;
+        }
+        if (val < curr.val) {
+          if (!curr.left) { curr.left = newNode; break; }
+          curr = curr.left;
+        } else {
+          if (!curr.right) { curr.right = newNode; break; }
+          curr = curr.right;
+        }
+        depth++;
+      }
+      if (announce) labLog(`Inserted ${val} -> Left if smaller, Right if larger [O(log n)]`);
+    }
+
+    function renderBST() {
+      bstObjects.forEach((o) => labGroup.remove(o));
+      bstObjects = [];
+      if (!bstRoot) return;
+
+      function traverse(node, x, y, spread) {
+        if (!node) return;
+        const mesh = createSphereNode(node.val, y > 1.5 ? 0x38bdf8 : 0xa855f7);
+        mesh.position.set(x, y, 0);
+        labGroup.add(mesh);
+        bstObjects.push(mesh);
+        node.mesh = mesh;
+
+        if (node.left) {
+          const lx = x - spread, ly = y - 1.25;
+          const line = new THREE.Line(
+            new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x, y, 0), new THREE.Vector3(lx, ly, 0)]),
+            new THREE.LineBasicMaterial({ color: 0x34d399 })
+          );
+          labGroup.add(line);
+          bstObjects.push(line);
+          traverse(node.left, lx, ly, spread * 0.52);
+        }
+        if (node.right) {
+          const rx = x + spread, ry = y - 1.25;
+          const line = new THREE.Line(
+            new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x, y, 0), new THREE.Vector3(rx, ry, 0)]),
+            new THREE.LineBasicMaterial({ color: 0xf472b6 })
+          );
+          labGroup.add(line);
+          bstObjects.push(line);
+          traverse(node.right, rx, ry, spread * 0.52);
+        }
+      }
+      traverse(bstRoot, 0, 2.0, 2.4);
+    }
+
+    function labPrimaryOp() {
+      const inp = document.getElementById("lab-input");
+      const val = inp.value !== "" ? Number(inp.value) : Math.floor(10 + Math.random() * 89);
+      inp.value = "";
+      if (labMode === "STACK" || labMode === "QUEUE") {
+        insertLinear(val);
+      } else {
+        insertBSTValue(val, true);
+        renderBST();
+      }
+    }
+
+    function labSecondaryOp() {
+      if (labMode === "STACK" || labMode === "QUEUE") {
+        if (!linearItems.length) return labLog("Underflow! Already empty.", true);
+        const rem = labMode === "STACK" ? linearItems.pop() : linearItems.shift();
+        labGroup.remove(rem.mesh);
+        updateLinearTargets();
+        labLog(labMode === "STACK" ? `POP() -> Removed TOP '${rem.val}'` : `DEQUEUE() -> Removed FRONT '${rem.val}'`);
+      } else {
+        const inp = document.getElementById("lab-input");
+        const target = Number(inp.value);
+        if (inp.value === "") return labLog("Search karne ke liye upar box mein number likhein.", true);
+        let curr = bstRoot, path = [];
+        while (curr) {
+          path.push(curr.val);
+          if (target === curr.val) {
+            curr.mesh.scale.setScalar(1.4);
+            setTimeout(() => curr.mesh && curr.mesh.scale.setScalar(1), 700);
+            return labLog(`Found ${target}! Path: ${path.join(" → ")}`);
+          }
+          curr = target < curr.val ? curr.left : curr.right;
+        }
+        labLog(`${target} not found. Checked path: ${path.join(" → ")}`, true);
+      }
+    }
+
+    function labTertiaryOp() {
+      if (labMode === "STACK" || labMode === "QUEUE") {
+        if (!linearItems.length) return labLog("Empty! Nothing to peek.", true);
+        const target = labMode === "STACK" ? linearItems[linearItems.length - 1] : linearItems[0];
+        target.mesh.scale.setScalar(1.25);
+        setTimeout(() => target.mesh && target.mesh.scale.setScalar(1), 450);
+        labLog(`${labMode === "STACK" ? "TOP" : "FRONT"} element is '${target.val}'`);
+      } else {
+        const res = [];
+        (function inorder(n) {
+          if (!n) return;
+          inorder(n.left);
+          res.push(n.val);
+          inorder(n.right);
+        })(bstRoot);
+        labLog(`Inorder Traversal (Always Sorted!): [ ${res.join(", ")} ]`);
+      }
+    }
+
+    function labReset() {
+      clearLabObjects();
+      labLog("Cleared! Ready for new operations.");
+    }
+
+    // Lab Drag Rotation
+    let lDrag = false, lPrevX = 0, lRotY = 0;
+    lRenderer.domElement.addEventListener("pointerdown", (e) => { lDrag = true; lPrevX = e.clientX; });
+    window.addEventListener("pointermove", (e) => {
+      if (!lDrag) return;
+      lRotY += (e.clientX - lPrevX) * 0.01;
+      lPrevX = e.clientX;
+    });
+    window.addEventListener("pointerup", () => { lDrag = false; });
+
+    function resizeLab() {
+      if (!lHolder.clientWidth) return;
+      lCamera.aspect = lHolder.clientWidth / lHolder.clientHeight;
+      lCamera.updateProjectionMatrix();
+      lRenderer.setSize(lHolder.clientWidth, lHolder.clientHeight);
+    }
+
+    // Main Animation Loop
+    function animate() {
+      requestAnimationFrame(animate);
+      treeGroup.rotation.y = rRotY;
+      treeGroup.rotation.x = rRotX;
+      rRenderer.render(rScene, rCamera);
+
+      labGroup.rotation.y = lRotY;
+      linearItems.forEach((item) => item.mesh.position.lerp(item.target, 0.14));
+      lRenderer.render(lScene, lCamera);
+    }
+    animate();
+
+    window.addEventListener("resize", () => {
+      if (rHolder.clientWidth) {
+        rCamera.aspect = rHolder.clientWidth / rHolder.clientHeight;
+        rCamera.updateProjectionMatrix();
+        rRenderer.setSize(rHolder.clientWidth, rHolder.clientHeight);
+      }
+      resizeLab();
+    });
+  </script>
+</body>
+</html>
